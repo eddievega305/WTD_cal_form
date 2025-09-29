@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WTD Martial Arts Calculator</title>
+    <style>
+        /* Reset for iframe embedding */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+            background: transparent;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        
+        /* Ensure proper sizing for Wix iframe */
+        #root {
+            width: 100%;
+            min-height: 100vh;
+            background: transparent;
+        }
+        
+        /* Responsive adjustments for Wix */
+        @media (max-width: 768px) {
+            .max-w-7xl {
+                max-width: 100% !important;
+                padding: 1rem !important;
+            }
+        }
+        
+        /* Override any fixed positioning that might break in iframe */
+        .fixed {
+            position: relative !important;
+        }
+        
+        /* Ensure proper scrolling in iframe */
+        html, body {
+            height: auto !important;
+            overflow: visible !important;
+        }
+    </style>
+    <script src="https://unpkg.com/react@19.1.1/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@19.1.1/umd/react-dom.production.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        // Configure Tailwind for the specific classes used
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        'primary-red': '#dc2626',
+                        'brand-yellow': '#fbbf24',
+                    },
+                    fontFamily: {
+                        'montserrat': ['Montserrat', 'sans-serif'],
+                    }
+                }
+            }
+        }
+        
+        // Communication with parent Wix page
+        window.WixEmbed = {
+            // Send height updates to parent
+            updateHeight: function() {
+                const height = Math.max(
+                    document.body.scrollHeight,
+                    document.body.offsetHeight,
+                    document.documentElement.clientHeight,
+                    document.documentElement.scrollHeight,
+                    document.documentElement.offsetHeight
+                );
+                
+                if (window.parent !== window) {
+                    window.parent.postMessage({
+                        type: 'resize',
+                        height: height + 100 // Add some padding
+                    }, '*');
+                }
+            },
+            
+            // Send form data to parent for Square/Google Sheets processing
+            sendFormData: function(formData, planType) {
+                if (window.parent !== window) {
+                    window.parent.postMessage({
+                        type: 'formSubmission',
+                        data: formData,
+                        planType: planType
+                    }, '*');
+                }
+            },
+            
+            // Navigate to Square subscription
+            goToSquare: function(planData) {
+                if (window.parent !== window) {
+                    window.parent.postMessage({
+                        type: 'navigateToSquare',
+                        planData: planData
+                    }, '*');
+                }
+            }
+        };
+        
+        // Auto-resize on content changes
+        const resizeObserver = new ResizeObserver(() => {
+            window.WixEmbed.updateHeight();
+        });
+        
+        document.addEventListener('DOMContentLoaded', () => {
+            resizeObserver.observe(document.body);
+            window.WixEmbed.updateHeight();
+        });
+    </script>
+</head>
+<body>
+    <div id="root"></div>
+    <script type="text/babel">
+        // Your React app will be injected here
+    </script>
+</body>
+</html>
